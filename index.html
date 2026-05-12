@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Pedro Borges Casaroti — Engenharia da Computação</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --bg-2: #11111a;
+    --surface: #16161f;
+    --border: rgba(255, 255, 255, 0.08);
+    --text: #e8e8f0;
+    --text-dim: #8a8a99;
+    --accent: #7c3aed;
+    --accent-2: #06b6d4;
+    --accent-3: #ec4899;
+    --gradient: linear-gradient(135deg, #7c3aed 0%, #06b6d4 50%, #ec4899 100%);
+    --gradient-soft: linear-gradient(135deg, rgba(124,58,237,0.15), rgba(6,182,212,0.15));
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Space Grotesk', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  .bg-grid {
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(124,58,237,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,58,237,0.05) 1px, transparent 1px);
+    background-size: 50px 50px;
+    z-index: -2;
+    mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+  }
+
+  .bg-glow {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .bg-glow::before, .bg-glow::after {
+    content: '';
+    position: absolute;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: 0.25;
+    animation: float 20s ease-in-out infinite;
+  }
+
+  .bg-glow::before {
+    background: var(--accent);
+    top: -200px;
+    left: -100px;
+  }
+
+  .bg-glow::after {
+    background: var(--accent-2);
+    bottom: -200px;
+    right: -100px;
+    animation-delay: -10s;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(50px, -50px); }
+  }
+
+  nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    padding: 1.25rem 2rem;
+    background: rgba(10, 10, 15, 0.7);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .logo {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 1.1rem;
+    background: var(--gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--text-dim);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: color 0.3s;
+    position: relative;
+  }
+
+  .nav-links a:hover { color: var(--text); }
+
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: var(--gradient);
+    transition: width 0.3s;
+  }
+
+  .nav-links a:hover::after { width: 100%; }
+
+  .menu-toggle {
+    display: none;
+    background: none;
+    border: none;
+    color: var(--text);
+    font-size: 1.5rem;
+    cursor: pointer;
+  }
+
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6rem 2rem 2rem;
+    position: relative;
+  }
+
+  .hero-content {
+    max-width: 1200px;
+    width: 100%;
+    text-align: center;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: var(--gradient-soft);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    margin-bottom: 2rem;
+    animation: slideUp 0.8s ease-out;
+  }
+
+  .badge .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 12px #10b981;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .hero h1 {
+    font-size: clamp(2.5rem, 8vw, 5.5rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.5rem;
+    animation: slideUp 0.8s ease-out 0.1s backwards;
+  }
+
+  .hero h1 .gradient-text {
+    background: var(--gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: inline-block;
+  }
+
+  .hero .subtitle {
+    font-size: clamp(1rem, 2.5vw, 1.4rem);
+    color: var(--text-dim);
+    max-width: 720px;
+    margin: 0 auto 3rem;
+    animation: slideUp 0.8s ease-out 0.2s backwards;
+  }
+
+  .hero-typing {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--accent-2);
+  }
+
+  .hero-typing::after {
+    content: '|';
+    animation: blink 1s infinite;
+    color: var(--accent);
+  }
+
+  @keyframes blink {
+    0%, 50% { opacity: 1; }
+    51%, 100% { opacity: 0; }
+  }
+
+  .hero-buttons {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    animation: slideUp 0.8s ease-out 0.3s backwards;
+  }
+
+  .btn {
+    padding: 0.9rem 2rem;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.3s;
+    border: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: inherit;
+  }
+
+  .btn-primary {
+    background: var(--gradient);
+    color: white;
+    box-shadow: 0 10px 30px -10px rgba(124,58,237,0.5);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 20px 40px -10px rgba(124,58,237,0.7);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .btn-secondary:hover {
+    background: var(--surface);
+    border-color: var(--accent);
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .scroll-indicator {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--text-dim);
+    font-size: 0.8rem;
+    font-family: 'JetBrains Mono', monospace;
+    animation: bounce 2s infinite;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translate(-50%, 0); }
+    50% { transform: translate(-50%, 10px); }
+  }
+
+  section {
+    padding: 6rem 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .section-header {
+    margin-bottom: 4rem;
+    text-align: center;
+  }
+
+  .section-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--accent-2);
+    margin-bottom: 0.5rem;
+    letter-spacing: 0.1em;
+  }
+
+  .section-title {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 1rem;
+  }
+
+  .section-subtitle {
+    color: var(--text-dim);
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+
+  .about-text p {
+    color: var(--text-dim);
+    margin-bottom: 1.5rem;
+    font-size: 1.05rem;
+  }
+
+  .about-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+
+  .stat-card {
+    padding: 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    transition: all 0.3s;
+  }
+
+  .stat-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-4px);
+  }
+
+  .stat-number {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 2rem;
+    font-weight: 700;
+    background: var(--gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .stat-label {
+    color: var(--text-dim);
+    font-size: 0.85rem;
+    margin-top: 0.25rem;
+  }
+
+  .code-window {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 30px 60px -20px rgba(0,0,0,0.5);
+  }
+
+  .code-header {
+    background: var(--bg-2);
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .code-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+
+  .code-dot.red { background: #ff5f56; }
+  .code-dot.yellow { background: #ffbd2e; }
+  .code-dot.green { background: #27c93f; }
+
+  .code-title {
+    margin-left: auto;
+    color: var(--text-dim);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+  }
+
+  .code-body {
+    padding: 1.5rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    line-height: 1.7;
+    color: var(--text-dim);
+  }
+
+  .code-line { display: block; }
+  .code-keyword { color: #c084fc; }
+  .code-string { color: #86efac; }
+  .code-fn { color: #60a5fa; }
+  .code-var { color: #fbbf24; }
+  .code-comment { color: #6b7280; font-style: italic; }
+
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .skill-category {
+    padding: 2rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .skill-category:hover {
+    transform: translateY(-6px);
+    border-color: var(--accent);
+    box-shadow: 0 20px 40px -10px rgba(124,58,237,0.3);
+  }
+
+  .skill-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    background: var(--gradient-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .skill-category h3 {
+    font-size: 1.2rem;
+    margin-bottom: 1rem;
+  }
+
+  .skill-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .skill-tag {
+    padding: 0.35rem 0.85rem;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    transition: all 0.2s;
+  }
+
+  .skill-tag:hover {
+    color: var(--text);
+    border-color: var(--accent);
+  }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .project-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    transition: all 0.4s;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .project-card:hover {
+    transform: translateY(-8px);
+    border-color: var(--accent);
+    box-shadow: 0 30px 60px -20px rgba(124,58,237,0.4);
+  }
+
+  .project-visual {
+    height: 180px;
+    background: var(--gradient-soft);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4rem;
+  }
+
+  .project-visual::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 20% 30%, rgba(124,58,237,0.4) 0%, transparent 50%),
+      radial-gradient(circle at 80% 70%, rgba(6,182,212,0.4) 0%, transparent 50%);
+  }
+
+  .project-emoji {
+    position: relative;
+    z-index: 1;
+    filter: drop-shadow(0 4px 12px rgba(0,0,0,0.3));
+  }
+
+  .project-body {
+    padding: 1.5rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .project-type {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent-2);
+    margin-bottom: 0.5rem;
+    letter-spacing: 0.1em;
+  }
+
+  .project-card h3 {
+    font-size: 1.3rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .project-card p {
+    color: var(--text-dim);
+    font-size: 0.9rem;
+    margin-bottom: 1.25rem;
+    flex: 1;
+  }
+
+  .project-tech {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .tech-badge {
+    padding: 0.25rem 0.7rem;
+    background: rgba(124,58,237,0.15);
+    border: 1px solid rgba(124,58,237,0.3);
+    border-radius: 50px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: #c084fc;
+  }
+
+  .project-links {
+    display: flex;
+    gap: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .project-links a {
+    color: var(--text-dim);
+    text-decoration: none;
+    font-size: 0.85rem;
+    transition: color 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .project-links a:hover { color: var(--accent-2); }
+
+  .timeline {
+    position: relative;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 20px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--accent), var(--accent-2), transparent);
+  }
+
+  .timeline-item {
+    position: relative;
+    padding-left: 60px;
+    margin-bottom: 3rem;
+  }
+
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: 12px;
+    top: 8px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 3px solid var(--accent);
+    box-shadow: 0 0 20px var(--accent);
+  }
+
+  .timeline-item.current::before {
+    background: var(--accent);
+    animation: pulse 2s infinite;
+  }
+
+  .timeline-date {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--accent-2);
+    margin-bottom: 0.5rem;
+  }
+
+  .timeline-item h3 {
+    font-size: 1.3rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .timeline-item .institution {
+    color: var(--text-dim);
+    margin-bottom: 0.75rem;
+    font-size: 0.95rem;
+  }
+
+  .timeline-item p {
+    color: var(--text-dim);
+    font-size: 0.95rem;
+  }
+
+  .contact {
+    text-align: center;
+  }
+
+  .contact-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 4rem 2rem;
+    max-width: 700px;
+    margin: 0 auto;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .contact-card::before {
+    content: '';
+    position: absolute;
+    top: -100px;
+    left: -100px;
+    width: 300px;
+    height: 300px;
+    background: var(--accent);
+    border-radius: 50%;
+    filter: blur(100px);
+    opacity: 0.2;
+  }
+
+  .contact-card::after {
+    content: '';
+    position: absolute;
+    bottom: -100px;
+    right: -100px;
+    width: 300px;
+    height: 300px;
+    background: var(--accent-2);
+    border-radius: 50%;
+    filter: blur(100px);
+    opacity: 0.2;
+  }
+
+  .contact-card h2 {
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    margin-bottom: 1rem;
+    position: relative;
+  }
+
+  .contact-card p {
+    color: var(--text-dim);
+    margin-bottom: 2rem;
+    position: relative;
+  }
+
+  .social-links {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    position: relative;
+  }
+
+  .social-link {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text);
+    text-decoration: none;
+    transition: all 0.3s;
+  }
+
+  .social-link:hover {
+    background: var(--gradient);
+    border-color: transparent;
+    transform: translateY(-4px);
+  }
+
+  .social-link svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem;
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 0.85rem;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  footer .heart { color: var(--accent-3); }
+
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.25rem; }
+    .nav-links {
+      position: fixed;
+      top: 60px;
+      left: 0;
+      right: 0;
+      flex-direction: column;
+      background: rgba(10,10,15,0.95);
+      backdrop-filter: blur(20px);
+      padding: 2rem;
+      transform: translateY(-150%);
+      transition: transform 0.3s;
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-links.open { transform: translateY(0); }
+    .menu-toggle { display: block; }
+    section { padding: 4rem 1.25rem; }
+    .about-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .hero { padding: 5rem 1.25rem 2rem; }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s, transform 0.8s;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+
+<nav>
+  <div class="logo">&lt;PBC/&gt;</div>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#sobre">Sobre</a></li>
+    <li><a href="#skills">Habilidades</a></li>
+    <li><a href="#projetos">Projetos</a></li>
+    <li><a href="#experiencia">Experiência</a></li>
+    <li><a href="#contato">Contato</a></li>
+  </ul>
+  <button class="menu-toggle" id="menuToggle">☰</button>
+</nav>
+
+<header class="hero">
+  <div class="hero-content">
+    <div class="badge">
+      <span class="dot"></span>
+      <span>Aberto a novas oportunidades</span>
+    </div>
+    <h1>
+      Olá, eu sou <span class="gradient-text">Pedro Borges Casaroti</span><br>
+      <span class="hero-typing" id="typing"></span>
+    </h1>
+    <p class="subtitle">
+      Estudante de Engenharia da Computação na Universidade de Ribeirão Preto,
+      atualmente cursando o 9º período. Atuo na área de TI com foco em suporte
+      técnico, infraestrutura e desenvolvimento.
+    </p>
+    <div class="hero-buttons">
+      <a href="#projetos" class="btn btn-primary">
+        Ver projetos →
+      </a>
+      <a href="#contato" class="btn btn-secondary">
+        Entrar em contato
+      </a>
+    </div>
+  </div>
+  <div class="scroll-indicator">scroll ↓</div>
+</header>
+
+<section id="sobre" class="reveal">
+  <div class="section-header">
+    <div class="section-tag">// 01. SOBRE MIM</div>
+    <h2 class="section-title">Da TI ao desenvolvimento,<br>sempre aprendendo</h2>
+  </div>
+
+  <div class="about-grid">
+    <div class="about-text">
+      <p>
+        Sou estudante de <strong style="color:var(--text)">Engenharia da Computação</strong>
+        na Universidade de Ribeirão Preto (UNAERP), atualmente cursando o
+        <strong style="color:var(--text)">9º período</strong>.
+      </p>
+      <p>
+        Tenho experiência prática em Tecnologia da Informação, atuando como
+        estagiário de suporte técnico na <strong style="color:var(--text)">CODERP</strong>,
+        onde realizei manutenção de computadores, atendimento a usuários e
+        resolução de chamados em órgãos públicos municipais por mais de 2 anos.
+      </p>
+      <p>
+        Também tenho passagem pelas áreas administrativa, financeira e de vendas,
+        o que contribuiu para desenvolver habilidades de comunicação,
+        organização e visão de negócios. Demonstro interesse em
+        <strong style="color:var(--text)">desenvolvimento de software</strong>,
+        análise de sistemas e infraestrutura de TI.
+      </p>
+
+      <div class="about-stats">
+        <div class="stat-card">
+          <div class="stat-number">2+</div>
+          <div class="stat-label">Anos em TI / Suporte</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">9</div>
+          <div class="stat-label">Repositórios no GitHub</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">9º</div>
+          <div class="stat-label">Período (cursando)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">∞</div>
+          <div class="stat-label">Vontade de aprender</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="code-window">
+      <div class="code-header">
+        <span class="code-dot red"></span>
+        <span class="code-dot yellow"></span>
+        <span class="code-dot green"></span>
+        <span class="code-title">pedro.js</span>
+      </div>
+      <div class="code-body">
+<span class="code-line"><span class="code-keyword">const</span> <span class="code-var">pedro</span> = {</span>
+<span class="code-line">  nome: <span class="code-string">"Pedro Borges Casaroti"</span>,</span>
+<span class="code-line">  curso: <span class="code-string">"Eng. da Computação"</span>,</span>
+<span class="code-line">  universidade: <span class="code-string">"UNAERP"</span>,</span>
+<span class="code-line">  periodo: <span class="code-string">"9º (cursando)"</span>,</span>
+<span class="code-line">  cidade: <span class="code-string">"Ribeirão Preto, SP"</span>,</span>
+<span class="code-line">  foco: [</span>
+<span class="code-line">    <span class="code-string">"Desenvolvimento Web"</span>,</span>
+<span class="code-line">    <span class="code-string">"Suporte de TI"</span>,</span>
+<span class="code-line">    <span class="code-string">"Infraestrutura"</span></span>
+<span class="code-line">  ],</span>
+<span class="code-line">  <span class="code-fn">aprendendo</span>: () =&gt; <span class="code-string">"sempre"</span> 🚀</span>
+<span class="code-line">};</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="skills" class="reveal">
+  <div class="section-header">
+    <div class="section-tag">// 02. HABILIDADES</div>
+    <h2 class="section-title">Stack & Competências</h2>
+    <p class="section-subtitle">Tecnologias que estudo e ferramentas que utilizo no dia a dia</p>
+  </div>
+
+  <div class="skills-grid">
+    <div class="skill-category">
+      <div class="skill-icon">💻</div>
+      <h3>Linguagens</h3>
+      <div class="skill-tags">
+        <span class="skill-tag">JavaScript</span>
+        <span class="skill-tag">Java</span>
+        <span class="skill-tag">C</span>
+        <span class="skill-tag">Python</span>
+        <span class="skill-tag">HTML</span>
+        <span class="skill-tag">CSS / SCSS</span>
+      </div>
+    </div>
+
+    <div class="skill-category">
+      <div class="skill-icon">🌐</div>
+      <h3>Desenvolvimento Web</h3>
+      <div class="skill-tags">
+        <span class="skill-tag">React</span>
+        <span class="skill-tag">JavaScript</span>
+        <span class="skill-tag">HTML5</span>
+        <span class="skill-tag">CSS3</span>
+        <span class="skill-tag">SCSS</span>
+      </div>
+    </div>
+
+    <div class="skill-category">
+      <div class="skill-icon">🛠️</div>
+      <h3>Suporte & Infraestrutura</h3>
+      <div class="skill-tags">
+        <span class="skill-tag">Manutenção de Hardware</span>
+        <span class="skill-tag">Suporte Técnico</span>
+        <span class="skill-tag">Atendimento ao Usuário</span>
+        <span class="skill-tag">Análise de Redes</span>
+      </div>
+    </div>
+
+    <div class="skill-category">
+      <div class="skill-icon">📊</div>
+      <h3>CRM & Negócios</h3>
+      <div class="skill-tags">
+        <span class="skill-tag">Kommo CRM</span>
+        <span class="skill-tag">Vendas</span>
+        <span class="skill-tag">Financeiro</span>
+        <span class="skill-tag">Atendimento</span>
+      </div>
+    </div>
+
+    <div class="skill-category">
+      <div class="skill-icon">⚙️</div>
+      <h3>Ferramentas</h3>
+      <div class="skill-tags">
+        <span class="skill-tag">Git</span>
+        <span class="skill-tag">GitHub</span>
+        <span class="skill-tag">VS Code</span>
+        <span class="skill-tag">Windows</span>
+        <span class="skill-tag">Linux</span>
+      </div>
+    </div>
+
+    <div class="skill-category">
+      <div class="skill-icon">🤝</div>
+      <h3>Soft Skills</h3>
+      <div class="skill-tags">
+        <span class="skill-tag">Comunicação</span>
+        <span class="skill-tag">Trabalho em Equipe</span>
+        <span class="skill-tag">Organização</span>
+        <span class="skill-tag">Visão de Negócios</span>
+        <span class="skill-tag">Resolução de Problemas</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="projetos" class="reveal">
+  <div class="section-header">
+    <div class="section-tag">// 03. PROJETOS</div>
+    <h2 class="section-title">Repositórios do GitHub</h2>
+    <p class="section-subtitle">Projetos acadêmicos e pessoais que desenvolvi durante minha jornada</p>
+  </div>
+
+  <div class="projects-grid">
+    <article class="project-card">
+      <div class="project-visual">
+        <span class="project-emoji">🍔</span>
+      </div>
+      <div class="project-body">
+        <div class="project-type">DESENVOLVIMENTO WEB</div>
+        <h3>cardapio-digital</h3>
+        <p>Projeto colaborativo de cardápio digital desenvolvido em JavaScript,
+        com interface moderna para apresentação de produtos e pedidos online.</p>
+        <div class="project-tech">
+          <span class="tech-badge">JavaScript</span>
+          <span class="tech-badge">HTML</span>
+          <span class="tech-badge">CSS</span>
+        </div>
+        <div class="project-links">
+          <a href="https://github.com/pbcz1k4/cardapio-digital" target="_blank" rel="noopener">📦 GitHub</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="project-card">
+      <div class="project-visual">
+        <span class="project-emoji">☕</span>
+      </div>
+      <div class="project-body">
+        <div class="project-type">PROGRAMAÇÃO ORIENTADA A OBJETOS</div>
+        <h3>PovaFinalLABPOO</h3>
+        <p>Projeto final da disciplina de Laboratório de Programação Orientada a
+        Objetos, desenvolvido em Java aplicando conceitos de classes, herança,
+        polimorfismo e encapsulamento.</p>
+        <div class="project-tech">
+          <span class="tech-badge">Java</span>
+          <span class="tech-badge">POO</span>
+        </div>
+        <div class="project-links">
+          <a href="https://github.com/pbcz1k4/PovaFinalLABPOO" target="_blank" rel="noopener">📦 GitHub</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="project-card">
+      <div class="project-visual">
+        <span class="project-emoji">🎬</span>
+      </div>
+      <div class="project-body">
+        <div class="project-type">DESENVOLVIMENTO WEB</div>
+        <h3>CineVersoDESweb</h3>
+        <p>Site temático sobre cinema desenvolvido para a disciplina de
+        Desenvolvimento Web. Trabalha estrutura semântica em HTML, estilização
+        e layout responsivo.</p>
+        <div class="project-tech">
+          <span class="tech-badge">HTML</span>
+          <span class="tech-badge">CSS</span>
+        </div>
+        <div class="project-links">
+          <a href="https://github.com/pbcz1k4/CineVersoDESweb" target="_blank" rel="noopener">📦 GitHub</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="project-card">
+      <div class="project-visual">
+        <span class="project-emoji">👤</span>
+      </div>
+      <div class="project-body">
+        <div class="project-type">PORTFÓLIO</div>
+        <h3>sitePedro</h3>
+        <p>Primeira versão do meu site pessoal, construído com HTML e CSS puro
+        como exercício de prática em desenvolvimento front-end e marca pessoal.</p>
+        <div class="project-tech">
+          <span class="tech-badge">HTML</span>
+          <span class="tech-badge">CSS</span>
+        </div>
+        <div class="project-links">
+          <a href="https://github.com/pbcz1k4/sitePedro" target="_blank" rel="noopener">📦 GitHub</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="project-card">
+      <div class="project-visual">
+        <span class="project-emoji">🌐</span>
+      </div>
+      <div class="project-body">
+        <div class="project-type">COLABORATIVO</div>
+        <h3>Sites</h3>
+        <p>Projeto colaborativo da comunidade webCourseBR — espaço aberto para
+        criar sites inovadores. Contribuí com componentes em SCSS e melhorias
+        de layout.</p>
+        <div class="project-tech">
+          <span class="tech-badge">SCSS</span>
+          <span class="tech-badge">HTML</span>
+          <span class="tech-badge">JavaScript</span>
+        </div>
+        <div class="project-links">
+          <a href="https://github.com/pbcz1k4/Sites" target="_blank" rel="noopener">📦 GitHub</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="project-card">
+      <div class="project-visual">
+        <span class="project-emoji">📋</span>
+      </div>
+      <div class="project-body">
+        <div class="project-type">ALGORITMOS & ESTRUTURAS DE DADOS</div>
+        <h3>listaLUCAS</h3>
+        <p>Implementação de estrutura de dados em C — exercício acadêmico
+        envolvendo manipulação de listas, ponteiros e alocação dinâmica
+        de memória.</p>
+        <div class="project-tech">
+          <span class="tech-badge">C</span>
+          <span class="tech-badge">Estrutura de Dados</span>
+        </div>
+        <div class="project-links">
+          <a href="https://github.com/pbcz1k4/listaLUCAS" target="_blank" rel="noopener">📦 GitHub</a>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <div style="text-align: center; margin-top: 3rem;">
+    <a href="https://github.com/pbcz1k4" target="_blank" rel="noopener" class="btn btn-secondary">
+      Ver todos os repositórios no GitHub →
+    </a>
+  </div>
+</section>
+
+<section id="experiencia" class="reveal">
+  <div class="section-header">
+    <div class="section-tag">// 04. EXPERIÊNCIA</div>
+    <h2 class="section-title">Trajetória profissional</h2>
+  </div>
+
+  <div class="timeline">
+    <div class="timeline-item current">
+      <div class="timeline-date">11/2025 — ATUAL · também 01/2023 — 08/2023</div>
+      <h3>Estagiário</h3>
+      <div class="institution">Federal Crédito · Ribeirão Preto, SP</div>
+      <p>Atuação na área comercial, com foco em atendimento ao cliente e vendas.
+      Suporte ao time interno em rotinas administrativas. Desenvolvimento de
+      habilidades de comunicação, negociação e trabalho em equipe.</p>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-date">09/2025 — 11/2025</div>
+      <h3>Estagiário</h3>
+      <div class="institution">JoinAds · Ribeirão Preto, SP</div>
+      <p>Suporte ao time de vendas por meio do CRM da empresa. Auxílio na
+      resolução de problemas de funcionamento do sistema, apoio na integração
+      e organização das atividades comerciais no CRM, comunicação direta com
+      vendedores para esclarecimento de dúvidas técnicas.</p>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-date">09/2023 — 09/2025 · 2 anos</div>
+      <h3>Estagiário de TI</h3>
+      <div class="institution">CODERP — Companhia de Desenvolvimento Econômico de Ribeirão Preto</div>
+      <p>Suporte técnico presencial em órgãos municipais. Manutenção preventiva
+      e corretiva de computadores, atendimento e resolução de chamados técnicos,
+      diagnóstico e solução de problemas de hardware e suporte direto a
+      usuários finais.</p>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-date">EM ANDAMENTO · 9º período</div>
+      <h3>Engenharia de Computação</h3>
+      <div class="institution">Universidade de Ribeirão Preto — UNAERP</div>
+      <p>Graduação com foco em desenvolvimento de software, análise de sistemas,
+      infraestrutura de TI e projetos envolvendo programação, análise de redes
+      e desenvolvimento web.</p>
+    </div>
+  </div>
+</section>
+
+<section id="contato" class="contact reveal">
+  <div class="contact-card">
+    <div class="section-tag">// 05. VAMOS CONVERSAR</div>
+    <h2>Vamos trabalhar juntos?</h2>
+    <p>
+      Estou aberto a novas oportunidades, estágios e colaborações.
+      <br>Fique à vontade para entrar em contato!
+    </p>
+    <div style="display:flex; flex-direction:column; gap:0.75rem; align-items:center; margin-bottom: 2rem;">
+      <a href="mailto:pedroborgespedro176@gmail.com" class="btn btn-primary">
+        ✉️ pedroborgespedro176@gmail.com
+      </a>
+      <a href="tel:+5516974051545" style="color:var(--text-dim); text-decoration:none; font-family:'JetBrains Mono', monospace; font-size:0.9rem;">
+        📱 (16) 97405-1545
+      </a>
+    </div>
+    <div class="social-links">
+      <a href="https://github.com/pbcz1k4" target="_blank" rel="noopener" class="social-link" aria-label="GitHub">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.32-1.27-1.67-1.27-1.67-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.18 1.18.92-.26 1.92-.39 2.9-.39.98 0 1.98.13 2.9.39 2.21-1.49 3.18-1.18 3.18-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.84 1.18 3.1 0 4.42-2.69 5.39-5.25 5.68.41.35.78 1.04.78 2.1v3.11c0 .31.21.68.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5z"/></svg>
+      </a>
+      <a href="https://www.linkedin.com/in/pedro-borges-casaroti/" target="_blank" rel="noopener" class="social-link" aria-label="LinkedIn">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0z"/></svg>
+      </a>
+      <a href="mailto:pedroborgespedro176@gmail.com" class="social-link" aria-label="Email">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M24 5.5v13a2.5 2.5 0 0 1-2.5 2.5h-19A2.5 2.5 0 0 1 0 18.5v-13A2.5 2.5 0 0 1 2.5 3h19A2.5 2.5 0 0 1 24 5.5zM21.5 5h-19l9.5 7.5L21.5 5zM2 18.5c0 .28.22.5.5.5h19c.28 0 .5-.22.5-.5V7.18l-9.38 7.4a1 1 0 0 1-1.24 0L2 7.18V18.5z"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 Pedro Borges Casaroti · Feito com <span class="heart">♥</span> em Ribeirão Preto</p>
+</footer>
+
+<script>
+  const phrases = [
+    'Engenharia da Computação',
+    'Suporte Técnico & TI',
+    'Desenvolvedor Web',
+    'Sempre aprendendo'
+  ];
+  const typing = document.getElementById('typing');
+  let pi = 0, ci = 0, deleting = false;
+
+  function type() {
+    const phrase = phrases[pi];
+    typing.textContent = phrase.slice(0, ci);
+
+    if (!deleting && ci < phrase.length) {
+      ci++;
+      setTimeout(type, 80);
+    } else if (deleting && ci > 0) {
+      ci--;
+      setTimeout(type, 40);
+    } else if (!deleting && ci === phrase.length) {
+      deleting = true;
+      setTimeout(type, 2000);
+    } else {
+      deleting = false;
+      pi = (pi + 1) % phrases.length;
+      setTimeout(type, 300);
+    }
+  }
+  type();
+
+  const toggle = document.getElementById('menuToggle');
+  const navLinks = document.getElementById('navLinks');
+  toggle.addEventListener('click', () => navLinks.classList.toggle('open'));
+  navLinks.querySelectorAll('a').forEach(a =>
+    a.addEventListener('click', () => navLinks.classList.remove('open'))
+  );
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
